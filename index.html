@@ -13,7 +13,7 @@ body {
   background: radial-gradient(circle at center, #ffccd5, #ff9eb3);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   overflow: hidden;
 }
@@ -53,6 +53,7 @@ body {
 .top    { transform: rotateX(90deg) translateZ(100px); }
 .bottom { transform: rotateX(-90deg) translateZ(100px); }
 
+/* File input buttons positioned towards top */
 .file-inputs {
   display: flex;
   flex-wrap: wrap;
@@ -64,6 +65,12 @@ body {
   width: 100%;
   box-sizing: border-box;
   z-index: 10;
+
+  /* Move it upwards */
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 input[type="file"] {
@@ -214,7 +221,6 @@ function showCube(){
   solveBtn.style.display='block';
   bgMusic.play();
 
-  const faceNames = ['front','back','right','left','top','bottom'];
   for(let i=0;i<6;i++){
     faces[i].style.backgroundImage = `url(${images[i]})`;
   }
@@ -237,7 +243,7 @@ solveBtn.addEventListener('click', ()=>{
     cube.style.transition = 'none';
     animateRotation();
     launchConfetti();
-    solveBtn.style.display = 'none'; // hide button after click
+    solveBtn.style.display = 'none';
   },2000);
 });
 
@@ -281,4 +287,4 @@ function dropConfetti(confetti){
 }
 </script>
 </body>
-</html>
+  </html>
