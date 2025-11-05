@@ -95,6 +95,23 @@ button {
   margin: 5px;
 }
 
+/* Centered Solve Cube button */
+#solveBtn {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 15px 30px;
+  font-size: 18px;
+  z-index: 20;
+  background: #ff5a7d;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
 #birthdayText {
   position: absolute;
   top: 20%;
@@ -141,7 +158,7 @@ button {
   <div id="birthdayText">🎉 Happy Birthday! 🎉</div>
 </div>
 
-<button id="solveBtn" style="display:none;">Solve Cube</button>
+<button id="solveBtn">Solve Cube</button>
 
 <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
 
@@ -194,7 +211,7 @@ function startCountdown(){
 function showCube(){
   document.getElementById('fileInputs').style.display='none';
   cubePage.style.display='flex';
-  solveBtn.style.display='inline-block';
+  solveBtn.style.display='block';
   bgMusic.play();
 
   const faceNames = ['front','back','right','left','top','bottom'];
@@ -220,6 +237,7 @@ solveBtn.addEventListener('click', ()=>{
     cube.style.transition = 'none';
     animateRotation();
     launchConfetti();
+    solveBtn.style.display = 'none'; // hide button after click
   },2000);
 });
 
