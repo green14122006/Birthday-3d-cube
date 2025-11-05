@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Photo Cube</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  perspective: 1000px;
+  background: radial-gradient(circle at center, #ffccd5, #ff9eb3);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+}
+
+.cube-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.cube {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 2s ease-in-out;
+}
+
+.face {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  border: 2px solid #fff5;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+  background-size: cover;
+  background-position: center;
+}
+
+.front  { transform: rotateY(0deg) translateZ(100px); }
+.back   { transform: rotateY(180deg) translateZ(100px); }
+.right  { transform: rotateY(90deg) translateZ(100px); }
+.left   { transform: rotateY(-90deg) translateZ(100px); }
+.top    { transform: rotateX(90deg) translateZ(100px); }
+.bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+.file-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 15px;
+  gap: 8px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(5px);
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+input[type="file"] {
+  padding: 5px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid #fff3;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+input[type="file"]::file-selector-button {
+  cursor: pointer;
+  padding: 5px 10px;
+  background: #ff5a7d;
+  border: none;
+  border-radius: 5px;
+  color: white;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #ff5a7d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 5px;
+}
+
+#birthdayText {
+  position: absolute;
+  top: 20%;
+  font-size: 2.5em;
+  color: #fff;
+  text-shadow: 0 0 10px #ff5a7d, 0 0 20px #ff1e5b;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: random;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+
+<div class="file-inputs" id="fileInputs">
+  <input type="file" accept="image/*" id="file0">
+  <input type="file" accept="image/*" id="file1">
+  <input type="file" accept="image/*" id="file2">
+  <input type="file" accept="image/*" id="file3">
+  <input type="file" accept="image/*" id="file4">
+  <input type="file" accept="image/*" id="file5">
+  <button id="startBtn">Start Surprise!</button>
+</div>
+
+<div class="cube-container" id="cubePage" style="display:none;">
+  <div class="cube" id="cube">
+    <div class="face front"></div>
+    <div class="face back"></div>
+    <div class="face right"></div>
+    <div class="face left"></div>
+    <div class="face top"></div>
+    <div class="face bottom"></div>
+  </div>
+  <div id="birthdayText">🎉 Happy Birthday! 🎉</div>
+</div>
+
+<button id="solveBtn" style="display:none;">Solve Cube</button>
+
+<audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+
+<script>
+const cube = document.getElementById('cube');
+const faces = document.querySelectorAll('.face');
+const startBtn = document.getElementById('startBtn');
+const solveBtn = document.getElementById('solveBtn');
+const fileInputs = [];
+for(let i=0;i<6;i++) fileInputs.push(document.getElementById(`file${i}`));
+
+const cubePage = document.getElementById('cubePage');
+const birthdayText = document.getElementById('birthdayText');
+const bgMusic = document.getElementById('bgMusic');
+
+let images = [];
+let rotating = false;
+let rotateX = 0;
+let rotateY = 0;
+
+startBtn.addEventListener('click', ()=>{
+  images = [];
+  let loaded = 0;
+  for(let i=0;i<6;i++){
+    const file = fileInputs[i].files[0];
+    if(!file){ alert('Upload all 6 images'); return; }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      images[i] = e.target.result;
+      loaded++;
+      if(loaded===6) startCountdown();
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+function startCountdown(){
+  let count = 3;
+  startBtn.disabled = true;
+  const interval = setInterval(()=>{
+    startBtn.textContent = count;
+    count--;
+    if(count<0){
+      clearInterval(interval);
+      showCube();
+    }
+  }, 1000);
+}
+
+function showCube(){
+  document.getElementById('fileInputs').style.display='none';
+  cubePage.style.display='flex';
+  solveBtn.style.display='inline-block';
+  bgMusic.play();
+
+  const faceNames = ['front','back','right','left','top','bottom'];
+  for(let i=0;i<6;i++){
+    faces[i].style.backgroundImage = `url(${images[i]})`;
+  }
+  // Random jumble
+  rotateX = Math.floor(Math.random()*360);
+  rotateY = Math.floor(Math.random()*360);
+  cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+}
+
+solveBtn.addEventListener('click', ()=>{
+  cube.style.transition = 'transform 2s ease-in-out';
+  rotateX = 0;
+  rotateY = 0;
+  cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+  // After solved
+  setTimeout(()=>{
+    birthdayText.style.opacity = 1;
+    rotating = true;
+    cube.style.transition = 'none';
+    animateRotation();
+    launchConfetti();
+  },2000);
+});
+
+function animateRotation(){
+  if(!rotating) return;
+  rotateX += 0.2;
+  rotateY += 0.5;
+  cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  requestAnimationFrame(animateRotation);
+}
+
+// Confetti effect
+function launchConfetti(){
+  for(let i=0;i<100;i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti-piece');
+    confetti.style.background = `hsl(${Math.random()*360},100%,50%)`;
+    confetti.style.left = Math.random()*window.innerWidth+'px';
+    confetti.style.top = '-10px';
+    confetti.style.width = confetti.style.height = (5+Math.random()*5)+'px';
+    cubePage.appendChild(confetti);
+    dropConfetti(confetti);
+  }
+}
+
+function dropConfetti(confetti){
+  let top = -10;
+  const speed = 2 + Math.random()*3;
+  const tilt = Math.random()*20;
+  function fall(){
+    top += speed;
+    confetti.style.top = top+'px';
+    confetti.style.transform = `rotate(${top*tilt}deg)`;
+    if(top<window.innerHeight){
+      requestAnimationFrame(fall);
+    } else {
+      confetti.remove();
+    }
+  }
+  fall();
+}
+</script>
+</body>
+</html>
